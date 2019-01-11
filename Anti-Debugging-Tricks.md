@@ -2,7 +2,8 @@ This page describes the technical details of anti-debug checks that are performe
 
 ### IsDebuggerPresent
 
-Calls the [`IsDebuggerPresent` API](https://msdn.microsoft.com/en-us/library/windows/desktop/ms680345.aspx).
+Calls the [`IsDebuggerPresent` API](https://msdn.microsoft.com/en-us/library/windows/desktop/ms680345.aspx). This API was introduced since Windows 95 and it returns TRUE if a debugger is present. Internally, it simply returns the value of the
+`PEB->BeingDebugged` flag.
 
 ### CheckRemoteDebuggerPresent
 
