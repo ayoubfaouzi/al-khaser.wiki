@@ -2,18 +2,16 @@ This page describes the technical details of anti-debug checks that are performe
 
 ### IsDebuggerPresent
 
-Calls the [`IsDebuggerPresent` API](https://msdn.microsoft.com/en-us/library/windows/desktop/ms680345.aspx). This API was introduced since Windows 95 and it returns TRUE if a debugger is present. Internally, it simply returns the value of the
-`PEB->BeingDebugged` flag.
+Calls the [IsDebuggerPresent()](https://msdn.microsoft.com/en-us/library/windows/desktop/ms680345.aspx) API. This function is part of the Win32 Debugging API and it returns TRUE if a user mode debugger is present. Internally, it simply returns the value of the `PEB->BeingDebugged` flag.
+
+###  PEB.BeingDebugged
+
+Checks if the `BeingDebugged` flag is set in the Process Environment Block (PEB). This is effectively the same code that `IsDebuggerPresent` executes internally. The PEB pointer is fetched from DWORD `FS:[0x30]` on x86_32 and QWORD `GS:[0x60]` on x86_64.
 
 ### CheckRemoteDebuggerPresent
+[CheckRemoteDebuggerPresent()](https://msdn.microsoft.com/en-us/library/windows/desktop/ms679280.aspx)
+ is another Win32 Debugging API function; it can be used to check if a remote process is being debugged. However, we can also use this as another method for checking if our own process is being debugged. This API internally calls the NTDLL export `NtQueryInformationProcess` function with the SYSTEM_INFORMATION_CLASS set to 7 (ProcessDebugPort). 
 
-Calls the [`CheckRemoteDebuggerPresent` API](https://msdn.microsoft.com/en-us/library/windows/desktop/ms679280.aspx) with the current process ID.
-
-### Process Environment Block (BeingDebugged)
-
-Checks if the `BeingDebugged` flag is set in the Process Environment Block (PEB). This is effectively the same code that `IsDebuggerPresent` executes.
-
-The PEB pointer is fetched from DWORD `FS:[0x30]` on x86_32 and QWORD `GS:[0x60]` on x86_64.
 
 ### Process Environment Block (NtGlobalFlag)
 
