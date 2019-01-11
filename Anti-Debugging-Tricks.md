@@ -4,18 +4,19 @@ This page describes the technical details of anti-debug checks that are performe
 
 Calls the [IsDebuggerPresent()](https://msdn.microsoft.com/en-us/library/windows/desktop/ms680345.aspx) API. This function is part of the Win32 Debugging API and it returns TRUE if a user mode debugger is present. Internally, it simply returns the value of the `PEB->BeingDebugged` flag.
 
-###  PEB.BeingDebugged
-
-Checks if the `BeingDebugged` flag is set in the Process Environment Block (PEB). This is effectively the same code that `IsDebuggerPresent` executes internally. The PEB pointer is fetched from DWORD `FS:[0x30]` on x86_32 and QWORD `GS:[0x60]` on x86_64.
-
 ### CheckRemoteDebuggerPresent
+
 [CheckRemoteDebuggerPresent()](https://msdn.microsoft.com/en-us/library/windows/desktop/ms679280.aspx)
  is another Win32 Debugging API function; it can be used to check if a remote process is being debugged. However, we can also use this as another method for checking if our own process is being debugged. This API internally calls the NTDLL export `NtQueryInformationProcess` function with the SYSTEM_INFORMATION_CLASS set to 7 (ProcessDebugPort). 
 
+###  BeingDebugged
 
-### Process Environment Block (NtGlobalFlag)
+Checks if the `BeingDebugged` flag is set in the Process Environment Block (PEB). This is effectively the same code that [IsDebuggerPresent()](https://msdn.microsoft.com/en-us/library/windows/desktop/ms680345.aspx) executes internally. The PEB pointer is fetched from DWORD `FS:[0x30]` on x86_32 and QWORD `GS:[0x60]` on x86_64.
 
-Checks if `FLG_HEAP_ENABLE_TAIL_CHECK`, `FLG_HEAP_ENABLE_FREE_CHECK`, and `FLG_HEAP_VALIDATE_PARAMETERS` are set in the PEB's global flags field.
+
+### NtGlobalFlag
+
+NtGlobalFlag is a DWORD value inside the process PEB. This value contains many flags set by the OS that affects the way the process runs. When a process is being debugged, the flags `FLG_HEAP_ENABLE_TAIL_CHECK` (0x10), `FLG_HEAP_ENABLE_FREE_CHECK` (0x20), and `FLG_HEAP_VALIDATE_PARAMETERS(0x40)` are set for the process
 
 If the 32-bit executable is being run on a 64-bit system, both the 32-bit and 64-bit PEBs are checked. The WoW64 PEB address is fetched via the WoW64 Thread Environment Block (TEB) at `FS:[0x18]-0x2000`.
 
